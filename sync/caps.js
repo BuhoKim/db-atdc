@@ -6,7 +6,7 @@
  */
 
 const { loadSyncEnv } = require('./loadEnv');
-const mysql = require('mysql2/promise');
+const { createMysqlConnection } = require('./mysqlClient');
 const { createSyncSupabaseClient, COMPANY_CODE, CAPS_GROUP } = require('./supabaseClient');
 const {
   getAttendanceWindow,
@@ -20,15 +20,6 @@ const MY_COMPANY_CODE = COMPANY_CODE;
 const E_GROUP_FILTER = CAPS_GROUP;
 const ATTENDANCE_OVERLAP_MINUTES = parseInt(process.env.ATTENDANCE_OVERLAP_MINUTES, 10) || 10;
 const ATTENDANCE_INITIAL_LOOKBACK_MINUTES = parseInt(process.env.ATTENDANCE_INITIAL_LOOKBACK_MINUTES, 10) || 60;
-
-const MYSQL_CONFIG = {
-  host: process.env.MYSQL_HOST,
-  user: process.env.MYSQL_USER,
-  password: process.env.MYSQL_PASSWORD,
-  database: process.env.MYSQL_DATABASE,
-  port: parseInt(process.env.MYSQL_PORT, 10) || 3306,
-  connectTimeout: 15000,
-};
 
 const supabase = createSyncSupabaseClient();
 
@@ -195,7 +186,7 @@ async function runSync() {
 
   let conn = null;
   try {
-    conn = await mysql.createConnection(MYSQL_CONFIG);
+    conn = await createMysqlConnection({ connectTimeout: 15000 });
     const count = await syncAttendance(conn);
     const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
     log('INFO', `동기화 완료 (${elapsed}s)`, `출입기록 ${count}건`);

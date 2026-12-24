@@ -6,7 +6,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const mysql = require('mysql2/promise');
+const { createMysqlConnection } = require('./mysqlClient');
 const { loadSyncEnv } = require('./loadEnv');
 
 function options(args = []) {
@@ -169,14 +169,14 @@ async function main(args = process.argv.slice(2)) {
     return;
   }
   loadSyncEnv();
-  for (const name of ['MYSQL_HOST', 'MYSQL_USER', 'MYSQL_DATABASE']) {
-    if (!process.env[name]) throw Object.assign(new Error('Missing MySQL configuration'), { code: 'MYSQL_CONFIG_MISSING' });
+  if (!String(process.env.MYSQL_ODBC_DSN || '').trim()) {
+    for (const name of ['MYSQL_HOST', 'MYSQL_USER', 'MYSQL_DATABASE']) {
+      if (!process.env[name]) throw Object.assign(new Error('Missing MySQL configuration'), { code: 'MYSQL_CONFIG_MISSING' });
+    }
   }
   let conn;
   try {
-    conn = await mysql.createConnection({ host: process.env.MYSQL_HOST,
-      user: process.env.MYSQL_USER, password: process.env.MYSQL_PASSWORD,
-      database: process.env.MYSQL_DATABASE, port: Number(process.env.MYSQL_PORT || 3306),
+    conn = await createMysqlConnection({
       connectTimeout: 15000, dateStrings: true, supportBigNumbers: true,
       bigNumberStrings: true, decimalNumbers: false, multipleStatements: false });
     if (selected.stateCodes) {

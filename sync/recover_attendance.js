@@ -1,5 +1,5 @@
 /** CAPS-only recovery. The earlier of checkpoint and --hours ago wins. */
-const mysql = require('mysql2/promise');
+const { createMysqlConnection } = require('./mysqlClient');
 const { loadSyncEnv } = require('./loadEnv');
 const { acquireWorkerLock } = require('./workerLock');
 
@@ -22,9 +22,7 @@ async function main() {
   const release = acquireWorkerLock();
   let conn;
   try {
-    conn = await mysql.createConnection({ host: process.env.MYSQL_HOST, user: process.env.MYSQL_USER,
-      password: process.env.MYSQL_PASSWORD, database: process.env.MYSQL_DATABASE,
-      port: Number(process.env.MYSQL_PORT || 3306), connectTimeout: 20000 });
+    conn = await createMysqlConnection({ connectTimeout: 20000 });
     const now = new Date();
     const rows = await syncAttendance(conn, { now, recoveryFrom: new Date(now.getTime() - hours * 3600000),
       dryRun, verify: !dryRun });

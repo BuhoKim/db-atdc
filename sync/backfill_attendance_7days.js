@@ -5,7 +5,7 @@
  * 확인만: node backfill_attendance_7days.js --dry-run
  */
 
-const mysql = require('mysql2/promise');
+const { createMysqlConnection } = require('./mysqlClient');
 const { createSyncSupabaseClient, COMPANY_CODE, CAPS_GROUP } = require('./supabaseClient');
 const { loadSyncEnv } = require('./loadEnv');
 
@@ -14,15 +14,6 @@ loadSyncEnv();
 const GROUP_CODE = CAPS_GROUP;
 const DAYS = Number(process.env.BACKFILL_DAYS || 7);
 const DRY_RUN = process.argv.includes('--dry-run');
-
-const mysqlConfig = {
-  host: process.env.MYSQL_HOST,
-  user: process.env.MYSQL_USER,
-  password: process.env.MYSQL_PASSWORD,
-  database: process.env.MYSQL_DATABASE,
-  port: Number(process.env.MYSQL_PORT || 3306),
-  connectTimeout: 20000,
-};
 
 const supabase = createSyncSupabaseClient();
 
@@ -82,7 +73,7 @@ async function main() {
   const window = getWindow();
   let conn = null;
   try {
-    conn = await mysql.createConnection(mysqlConfig);
+    conn = await createMysqlConnection({ connectTimeout: 20000 });
     const [rows] = await conn.execute(`
       SELECT
         e.I_EMPLOY_NO AS emp_no,

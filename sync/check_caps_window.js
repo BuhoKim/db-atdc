@@ -5,7 +5,7 @@
  * 날짜 지정: node check_caps_window.js 20260826 17:55:00 20:00:00
  */
 
-const mysql = require('mysql2/promise');
+const { createMysqlConnection } = require('./mysqlClient');
 const { loadSyncEnv } = require('./loadEnv');
 
 loadSyncEnv();
@@ -37,19 +37,10 @@ if (!/^\d{8}$/.test(date) || from > to) {
   throw new Error('사용법: node check_caps_window.js [YYYYMMDD] [HH:mm:ss] [HH:mm:ss]');
 }
 
-const config = {
-  host: process.env.MYSQL_HOST,
-  user: process.env.MYSQL_USER,
-  password: process.env.MYSQL_PASSWORD,
-  database: process.env.MYSQL_DATABASE,
-  port: Number(process.env.MYSQL_PORT || 3306),
-  connectTimeout: 20000,
-};
-
 async function main() {
   let conn;
   try {
-    conn = await mysql.createConnection(config);
+    conn = await createMysqlConnection({ connectTimeout: 20000 });
     const [rows] = await conn.execute(`
       SELECT t.*
       FROM tenter t

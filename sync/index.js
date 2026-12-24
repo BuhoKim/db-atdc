@@ -2,7 +2,7 @@
 const { loadSyncEnv } = require('./loadEnv');
 const { createSyncSupabaseClient, COMPANY_CODE } = require('./supabaseClient');
 const { acquireWorkerLock } = require('./workerLock');
-const mysql = require('mysql2/promise');
+const { createMysqlConnection } = require('./mysqlClient');
 
 const SYNC_INTERVAL_MS = 10 * 60 * 1000;
 
@@ -45,9 +45,7 @@ async function main() {
     let conn;
     let failure;
     try {
-      conn = await mysql.createConnection({ host: process.env.MYSQL_HOST, user: process.env.MYSQL_USER,
-        password: process.env.MYSQL_PASSWORD, database: process.env.MYSQL_DATABASE,
-        port: Number(process.env.MYSQL_PORT || 3306), connectTimeout: 20000 });
+      conn = await createMysqlConnection({ connectTimeout: 20000 });
       // Fetch the interrupted attendance window first, independently of HR sync failures.
       const capsCount = await syncAttendance(conn);
       const employeeStatus = await shouldSyncEmployeesToday(supabase);

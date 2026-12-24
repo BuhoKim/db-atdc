@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { createSyncSupabaseClient, COMPANY_CODE } = require('./supabaseClient');
 const { loadSyncEnv } = require('./loadEnv');
+const { createMysqlConnection, getMysqlConnectionMode } = require('./mysqlClient');
 const { mapEmployeeState } = require('./employeeState');
 
 // 1. 환경 변수 로드
@@ -51,15 +52,6 @@ function loadEnv() {
 loadSyncEnv();
 
 const MY_COMPANY_CODE = COMPANY_CODE;
-
-const MYSQL_CONFIG = {
-  host: process.env.MYSQL_HOST || 'Prd-Hecto-WHR-Ext-NLB-8e82b66ed560637d.elb.ap-northeast-2.amazonaws.com',
-  user: process.env.MYSQL_USER || 'secomncaps',
-  password: process.env.MYSQL_PASSWORD || 'Hecto12#$',
-  database: process.env.MYSQL_DATABASE || 'whr',
-  port: parseInt(process.env.MYSQL_PORT, 10) || 3306,
-  connectTimeout: 20000,
-};
 
 const supabase = createSyncSupabaseClient();
 
@@ -391,19 +383,22 @@ async function syncAttendance2026(conn) {
 }
 
 async function syncFromMySQL() {
-  const mysql = require('mysql2/promise');
   let conn = null;
   const startTime = Date.now();
+  const mysqlMode = getMysqlConnectionMode(process.env, { connectTimeout: 20000 });
 
   try {
     console.log('================================================================');
     console.log('🚀 [db-atdc] 2026년도 전체 근태/출입/연차 MySQL 풀스캔 동기화 시작');
     console.log(`📌 법인 코드: ${MY_COMPANY_CODE}`);
-    console.log(`📌 MySQL 호스트: ${MYSQL_CONFIG.host}:${MYSQL_CONFIG.port}`);
-    console.log(`📌 Supabase URL: ${supabaseUrl}`);
+    if (mysqlMode.mode === 'odbc') {
+      console.log(`📌 MySQL ODBC DSN: ${mysqlMode.dsn}`);
+    } else {
+      console.log(`📌 MySQL 호스트: ${mysqlMode.config.host}:${mysqlMode.config.port}`);
+    }
     console.log('================================================================');
 
-    conn = await mysql.createConnection(MYSQL_CONFIG);
+    conn = await createMysqlConnection({ connectTimeout: 20000 });
     console.log('🔌 MySQL 데이터베이스 연결 성공!');
 
     const empCount = await syncEmployees(conn);

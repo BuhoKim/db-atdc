@@ -7,22 +7,13 @@
  *   node sync/backfill_attendance_3days.js
  */
 
-const mysql = require('mysql2/promise');
+const { createMysqlConnection } = require('./mysqlClient');
 const { createSyncSupabaseClient, COMPANY_CODE, CAPS_GROUP } = require('./supabaseClient');
 const { loadSyncEnv } = require('./loadEnv');
 
 loadSyncEnv();
 
 const DAYS = 3;
-
-const mysqlConfig = {
-  host: process.env.MYSQL_HOST,
-  user: process.env.MYSQL_USER,
-  password: process.env.MYSQL_PASSWORD,
-  database: process.env.MYSQL_DATABASE,
-  port: parseInt(process.env.MYSQL_PORT, 10) || 3306,
-  connectTimeout: 15000,
-};
 
 const supabase = createSyncSupabaseClient();
 
@@ -73,7 +64,7 @@ async function main() {
 
   let conn;
   try {
-    conn = await mysql.createConnection(mysqlConfig);
+    conn = await createMysqlConnection({ connectTimeout: 15000 });
     const [rows] = await conn.execute(`
       SELECT
         e.I_EMPLOY_NO AS emp_no,

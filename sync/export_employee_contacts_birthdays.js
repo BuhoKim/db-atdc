@@ -9,20 +9,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const mysql = require('mysql2/promise');
+const { createMysqlConnection } = require('./mysqlClient');
 const { loadSyncEnv } = require('./loadEnv');
 
 loadSyncEnv();
 
 const COMPANY_CODE = process.env.MY_COMPANY_CODE || '1700';
-const mysqlConfig = {
-  host: process.env.MYSQL_HOST,
-  user: process.env.MYSQL_USER,
-  password: process.env.MYSQL_PASSWORD,
-  database: process.env.MYSQL_DATABASE,
-  port: parseInt(process.env.MYSQL_PORT, 10) || 3306,
-  connectTimeout: 15000,
-};
 
 const PHONE_KEYS = [
   'I_MOBILE_NO', 'I_MOBILE', 'MOBILE_NO', 'MOBILE', 'MOBILE_PHONE',
@@ -76,7 +68,7 @@ function csvCell(value) {
 async function main() {
   let conn;
   try {
-    conn = await mysql.createConnection(mysqlConfig);
+    conn = await createMysqlConnection({ connectTimeout: 15000 });
     const [rows] = await conn.execute(`
       SELECT e.*, d.N_DEPT AS dept
       FROM hr_employee e

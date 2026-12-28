@@ -12,7 +12,8 @@
     "inspect:employee": "node inspect_hr_employee.js",
     "recover:attendance": "node recover_attendance.js",
     "test": "node --test test/*.test.js",
-    "backfill_attendance_7days": "node backfill_attendance_7days.js"
+    "backfill_attendance_7days": "node backfill_attendance_7days.js",
+    "backfill:manual": "node backfill_caps_manual.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.106.2",

@@ -263,8 +263,8 @@ function buildTenterQuery({
     const col = colLookup.get('E_IDNO');
     const padded = normalizeEmpNo(empNo, companyCode).padStart(8, '0');
     const fullSabun = `${companyCode}${padded}`;
-    matchClauses.push(`(${quoteCol(col)} = ? OR RIGHT(${quoteCol(col)}, 8) = ?)`);
-    matchParams.push(fullSabun, padded);
+    matchClauses.push(`${quoteCol(col)} = ?`);
+    matchParams.push(fullSabun);
     if (!usedCols.includes(col)) usedCols.push(col);
   }
 
@@ -427,7 +427,14 @@ async function main() {
       sourceRows: rows.length,
       upsertedRows: opts.dryRun ? 0 : records.length,
       uniqueRecords: records.length,
-      sample: records.slice(0, 5).map((r) => ({ log_time: r.log_time, gate_name: r.gate_name, eq_code: r.eq_code })),
+      sample: rows.slice(0, 5).map((r) => ({
+        e_date: r.e_date,
+        e_time: r.e_time,
+        e_name: r.e_name ?? null,
+        idno: r.idno ?? null,
+        e_group: r.e_group ?? null,
+        eq_code: r.gate_code ?? null,
+      })),
     }, null, 2));
   } finally {
     if (conn) await conn.end();

@@ -75,6 +75,10 @@ test('buildTenterQuery supports name, detected caps-id columns, and group filter
 
   assert.match(query.sql, /TRIM\(`E_NAME`\) = \?/);
   assert.match(query.sql, /TRIM\(CAST\(`E_ID` AS CHAR\)\) = \?/);
+  assert.match(query.sql, /`E_IDNO` = \?/);
+  assert.doesNotMatch(query.sql, /RIGHT\(`E_IDNO`, 8\)/);
+  assert.ok(query.params.includes('170020260012'));
+  assert.ok(!query.params.includes('20260012'));
   assert.match(query.sql, /E_GROUP = \?/);
   assert.ok(query.usedCols.includes('E_NAME'));
   assert.ok(query.usedCols.includes('E_ID'));
